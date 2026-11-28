@@ -468,6 +468,9 @@ body:has(.home-hero) { overflow: hidden; }
   letter-spacing: 0.04em;
   cursor: pointer;
   padding: 0;
+  /* Nudges the circle 7px left of true flex-center, per Matt's measured
+     screenshot against his phone's true 50% line. */
+  transform: translateX(-7px);
 }
 
 /* Hover/focus preview: self-hosted (not the Vimeo embed, which could sit
@@ -492,7 +495,6 @@ body:has(.home-hero) { overflow: hidden; }
 .home-reel-btn-label {
   position: relative;
   z-index: 1;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
 
 /* ---------- MV cards (thumbnail that opens the in-page video modal) ----------
