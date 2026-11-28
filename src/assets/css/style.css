@@ -179,49 +179,8 @@ body:has(.home-hero) .site-header {
 
 .site-nav {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 3px;
-}
-
-.site-nav a {
-  position: relative;
-  display: inline-block;
-  font-size: var(--nav-font-size);
-  letter-spacing: 0.02em;
-  color: var(--text-strong);
-}
-
-/* First letter of each nav word reads heavier and ~1.5x larger (33pt/22pt
-   in the reference = 1.5 ratio) than the rest of the word, done with
-   ::first-letter so it scales with the clamp() above automatically. */
-.site-nav a::first-letter {
-  font-weight: 700;
-  font-size: 1.5em;
-}
-
-/* Underline only ever appears on hover (current page is already marked by
-   the compact-nav's bold letter/filled dot, not an underline) - and it
-   animates in with a left-to-right reveal. transform-origin stays "left"
-   in both states so leaving hover reverses the same way, retreating back
-   toward the left rather than shooting off to the right. 0.208s = 5 frames
-   at 24fps, both legs of the motion (reveal and retreat). */
-.site-nav a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.208s ease;
-}
-
-.site-nav a:hover::after,
-.site-nav a:focus-visible::after {
-  transform: scaleX(1);
+  justify-content: center;
 }
 
 /* ---------- Desktop nav (always-on, not just once scrolled) ----------
@@ -925,32 +884,53 @@ body:has(.home-hero) { overflow: hidden; }
     visibility: visible;
   }
 
-  /* The circle centers one block (.site-nav-list) as a whole; the block
-     itself left-aligns its words so every first letter lines up, per
-     Matt's mockup - two levels of alignment, not one. */
+  /* The circle's outline is drawn by the SVG itself (a <circle>, sized to
+     match the text arcs exactly) rather than a CSS border, since the
+     curved nav words need real SVG geometry anyway - one shape owns both. */
   .site-nav-circle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
     width: min(88vw, 420px);
     height: min(88vw, 420px);
-    border-radius: 50%;
-    border: 2px solid var(--text-strong);
-    /* border-radius alone only draws a round outline - it doesn't clip
-       children to it. Overflow is tuned away by the sizing above; this is
-       just a safety net so nothing ever visibly pokes past the curve. */
-    overflow: hidden;
   }
 
-  .site-nav-list {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+  .site-nav-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--text-strong);
   }
 
-  .site-nav a {
+  /* No letter-spacing here on purpose - textLength/lengthAdjust on each
+     textPath below already computes exact inter-letter spacing to make
+     each word's first/last letter land precisely on its arc's endpoints;
+     adding more on top would throw that off. */
+  .site-nav-arc-text {
+    font-family: var(--font);
+    font-size: 26px;
+    text-transform: uppercase;
+    fill: currentColor;
+  }
+
+  .site-nav-svg a {
+    cursor: pointer;
+  }
+
+  .site-nav-svg a:hover .site-nav-arc-text,
+  .site-nav-svg a:focus-visible .site-nav-arc-text {
+    opacity: 0.7;
+  }
+
+  /* About has no curve to sit on - it's the plain, centered word left
+     open in the circle's middle third, per Matt's mockup. */
+  .site-nav-about {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-strong);
   }
 
   .nav-toggle { display: flex; }

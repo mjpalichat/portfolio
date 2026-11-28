@@ -49,17 +49,56 @@
     </div>
 
     <div class="header-center">
-      <!-- Mobile-only full word list, shown in the toggle's full-screen
-           overlay (see the max-width:640px media query) - desktop never
-           renders this, .compact-nav is its only nav there. The words sit
-           inside a drawn circle rather than just floating full-width. -->
+      <!-- Mobile-only nav, shown in the toggle's full-screen overlay (see
+           the max-width:640px media query) - desktop never renders this,
+           .compact-nav is its only nav there. Per Matt's hand-drawn
+           mockup: Design/Narrative/MV curve along the top third of the
+           circle, Photo/Documentary/Music along the bottom third, About
+           sits plain in the open middle third. Each word's arc length
+           (the textLength below) is sized to its own share of the top/
+           bottom arc - the top arc spans exactly from Design's first
+           letter to MV's last letter, the bottom one from Photo's first
+           letter to Music's last, so those letters land level with each
+           other by construction, not by eyeballing it. -->
       <nav class="site-nav" id="site-nav">
         <div class="site-nav-circle">
-          <div class="site-nav-list">
-            {% for item in navItems %}
-            <a href="{{ item.url | url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>
-            {% endfor %}
-          </div>
+          <svg class="site-nav-svg" viewBox="0 0 400 400" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true">
+            <circle cx="200" cy="200" r="196" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+            <defs>
+              <path id="nav-arc-design" d="M 39.72,143.33 A 170,170 0 0 1 114.42,53.11" />
+              <path id="nav-arc-narrative" d="M 150.89,37.25 A 170,170 0 0 1 317.37,77.01" />
+              <path id="nav-arc-mv" d="M 342.73,107.65 A 170,170 0 0 1 360.28,143.33" />
+              <path id="nav-arc-photo" d="M 39.72,256.67 A 170,170 0 0 0 85.55,325.70" />
+              <path id="nav-arc-documentary" d="M 112.36,345.67 A 170,170 0 0 0 287.64,345.67" />
+              <path id="nav-arc-music" d="M 314.45,325.70 A 170,170 0 0 0 360.28,256.67" />
+            </defs>
+
+            <a href="{{ '/design/' | url }}" xlink:href="{{ '/design/' | url }}"{% if page.url == '/design/' %} aria-current="page"{% endif %}>
+              <path d="M 39.72,143.33 A 170,170 0 0 1 114.42,53.11" fill="none" stroke="transparent" stroke-width="40" />
+              <text class="site-nav-arc-text"><textPath href="#nav-arc-design" xlink:href="#nav-arc-design" startOffset="0" textLength="119.58" lengthAdjust="spacing">Design</textPath></text>
+            </a>
+            <a href="{{ '/narrative/' | url }}" xlink:href="{{ '/narrative/' | url }}"{% if page.url == '/narrative/' %} aria-current="page"{% endif %}>
+              <path d="M 150.89,37.25 A 170,170 0 0 1 317.37,77.01" fill="none" stroke="transparent" stroke-width="40" />
+              <text class="site-nav-arc-text"><textPath href="#nav-arc-narrative" xlink:href="#nav-arc-narrative" startOffset="0" textLength="179.37" lengthAdjust="spacing">Narrative</textPath></text>
+            </a>
+            <a href="{{ '/mv/' | url }}" xlink:href="{{ '/mv/' | url }}"{% if page.url == '/mv/' %} aria-current="page"{% endif %}>
+              <path d="M 342.73,107.65 A 170,170 0 0 1 360.28,143.33" fill="none" stroke="transparent" stroke-width="40" />
+              <text class="site-nav-arc-text"><textPath href="#nav-arc-mv" xlink:href="#nav-arc-mv" startOffset="0" textLength="39.86" lengthAdjust="spacing">MV</textPath></text>
+            </a>
+            <a href="{{ '/photography/' | url }}" xlink:href="{{ '/photography/' | url }}"{% if page.url == '/photography/' %} aria-current="page"{% endif %}>
+              <path d="M 39.72,256.67 A 170,170 0 0 0 85.55,325.70" fill="none" stroke="transparent" stroke-width="40" />
+              <text class="site-nav-arc-text"><textPath href="#nav-arc-photo" xlink:href="#nav-arc-photo" startOffset="0" textLength="83.71" lengthAdjust="spacing">Photo</textPath></text>
+            </a>
+            <a href="{{ '/documentary/' | url }}" xlink:href="{{ '/documentary/' | url }}"{% if page.url == '/documentary/' %} aria-current="page"{% endif %}>
+              <path d="M 112.36,345.67 A 170,170 0 0 0 287.64,345.67" fill="none" stroke="transparent" stroke-width="40" />
+              <text class="site-nav-arc-text"><textPath href="#nav-arc-documentary" xlink:href="#nav-arc-documentary" startOffset="0" textLength="184.15" lengthAdjust="spacing">Documentary</textPath></text>
+            </a>
+            <a href="{{ '/music/' | url }}" xlink:href="{{ '/music/' | url }}"{% if page.url == '/music/' %} aria-current="page"{% endif %}>
+              <path d="M 314.45,325.70 A 170,170 0 0 0 360.28,256.67" fill="none" stroke="transparent" stroke-width="40" />
+              <text class="site-nav-arc-text"><textPath href="#nav-arc-music" xlink:href="#nav-arc-music" startOffset="0" textLength="83.71" lengthAdjust="spacing">Music</textPath></text>
+            </a>
+          </svg>
+          <a class="site-nav-about" href="{{ '/about/' | url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
         </div>
       </nav>
       <nav class="compact-nav" aria-label="Page navigation">
