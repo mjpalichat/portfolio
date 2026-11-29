@@ -929,10 +929,12 @@ body:has(.home-hero) { overflow: hidden; }
     color: var(--text-strong);
   }
 
-  /* No letter-spacing here on purpose - textLength/lengthAdjust on each
-     textPath below already computes exact inter-letter spacing to make
-     each word's first/last letter land precisely on its arc's endpoints;
-     adding more on top would throw that off. */
+  /* Same 0.04em letter-spacing as .site-nav-about, applied uniformly -
+     each word's path length/textLength below is sized to that word's own
+     *natural* rendered width at this exact spacing (measured, not
+     guessed), so lengthAdjust is only ever nudging for sub-pixel
+     cross-browser rounding, never visibly stretching or cramming a word
+     to fit a length it wasn't sized for. */
   .site-nav-arc-text {
     font-family: var(--font);
     /* 17.7 user-units * (this circle's ~0.858 render scale) lands at the
@@ -941,6 +943,7 @@ body:has(.home-hero) { overflow: hidden; }
        every word including About. */
     font-size: 17.7px;
     font-weight: 400;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     fill: currentColor;
   }
