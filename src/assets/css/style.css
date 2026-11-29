@@ -23,8 +23,10 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 22px;
-  height: 22px;
+  /* Matched to the visual height of the capital "C" in "Contact" (measured
+     ~15px at this nav's usual desktop size), not the old arbitrary 22px. */
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   border: 1.5px solid var(--text-strong);
   background: transparent;
@@ -44,6 +46,33 @@
    (8px/6px) on purpose, so it never reads as one of those. */
 .custom-cursor.is-hover {
   background-color: var(--text-strong);
+}
+
+/* Zones where the system cursor should show instead - cursor.js hides our
+   circle there (is-active removed), these just restore what the universal
+   `cursor: none` above took away. Needs real selectors (not `auto`) in the
+   two spots that already had their own meaningful cursor value, since a
+   generic "cursor: auto" would lose the point/zoom affordance entirely. */
+.has-custom-cursor .home-reel-btn,
+.has-custom-cursor .contact-form button {
+  cursor: pointer;
+}
+
+.has-custom-cursor .site-header,
+.has-custom-cursor .site-header *,
+.has-custom-cursor .lightbox-controls,
+.has-custom-cursor .lightbox-controls *,
+.has-custom-cursor .video-modal-frame,
+.has-custom-cursor .video-modal-frame * {
+  cursor: auto;
+}
+
+.has-custom-cursor .lightbox-frame img {
+  cursor: zoom-in;
+}
+
+.has-custom-cursor .lightbox-frame.is-zoomed img {
+  cursor: zoom-out;
 }
 
 html, body {
@@ -906,7 +935,12 @@ body:has(.home-hero) { overflow: hidden; }
      adding more on top would throw that off. */
   .site-nav-arc-text {
     font-family: var(--font);
-    font-size: 26px;
+    /* 17.7 user-units * (this circle's ~0.858 render scale) lands at the
+       same ~15.2px as .site-nav-about's 0.95rem - matched deliberately,
+       not approximated, since Matt asked for the same size/thinness on
+       every word including About. */
+    font-size: 17.7px;
+    font-weight: 400;
     text-transform: uppercase;
     fill: currentColor;
   }
@@ -926,8 +960,9 @@ body:has(.home-hero) { overflow: hidden; }
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(calc(-50% + 3px), -50%);
     font-size: 0.95rem;
+    font-weight: 400;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--text-strong);
