@@ -7,18 +7,11 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const HOVER_SELECTOR =
     "a, button, input, textarea, select, [role='button'], .lightbox-trigger, .mv-play";
 
-  // Zones where the system cursor reads better than our circle: the View
-  // Reel button already has its own hover-fill animation, the nav bar
-  // already has its own hover feedback (and tapping the toggle/logo
-  // shouldn't be obscured), the contact form's Send button is a normal
-  // form control, the lightbox's zoom/fullscreen/close icons and the
-  // photo itself (which needs its native zoom-in/zoom-out cursor to show)
-  // are a deliberate exception, and a YouTube/Vimeo iframe has its own
-  // player chrome our circle shouldn't float over - plus practically,
-  // mousemove stops reaching this document once the pointer is over an
-  // iframe's content, so the circle would otherwise get stuck mid-video.
-  const NATIVE_CURSOR_SELECTOR =
-    ".home-reel-btn, .site-header, .contact-form button, .lightbox-controls, .lightbox-frame img, .video-modal-frame";
+  // The circle shows everywhere - logo, nav bar, Contact, View Reel, the
+  // lightbox's icons, the D-pad arrows, the video modal's close button -
+  // with exactly one deliberate exception: the lightbox photo itself,
+  // which needs its native zoom-in/zoom-out magnifier cursor to show.
+  const NATIVE_CURSOR_SELECTOR = ".lightbox-frame img";
 
   document.documentElement.classList.add("has-custom-cursor");
 

@@ -2,6 +2,20 @@ const reelBtn = document.getElementById("home-reel-btn");
 const modal = document.getElementById("video-modal");
 const frame = document.getElementById("video-modal-frame");
 const closeBtn = document.getElementById("video-modal-close");
+const homeVideo = document.getElementById("home-video");
+
+// iOS Safari often restores this page from its back-forward cache (bfcache)
+// rather than truly reloading it when you navigate here via a link (e.g.
+// the MP logo) - and it auto-pauses offscreen video to save power, so a
+// bfcache restore can come back with the background video frozen on its
+// last frame and a native play button sitting on top of it. `pageshow`
+// with `event.persisted` is how a bfcache restore (vs. a real load) is
+// detected; re-calling play() there is the standard fix.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && homeVideo) {
+    homeVideo.play().catch(() => {});
+  }
+});
 
 // One-time intro: a first-time visitor sees just the background video
 // alone for 1s, then the header/logo/nav/Contact and the "View Reel"

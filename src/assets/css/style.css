@@ -48,25 +48,8 @@
   background-color: var(--text-strong);
 }
 
-/* Zones where the system cursor should show instead - cursor.js hides our
-   circle there (is-active removed), these just restore what the universal
-   `cursor: none` above took away. Needs real selectors (not `auto`) in the
-   two spots that already had their own meaningful cursor value, since a
-   generic "cursor: auto" would lose the point/zoom affordance entirely. */
-.has-custom-cursor .home-reel-btn,
-.has-custom-cursor .contact-form button {
-  cursor: pointer;
-}
-
-.has-custom-cursor .site-header,
-.has-custom-cursor .site-header *,
-.has-custom-cursor .lightbox-controls,
-.has-custom-cursor .lightbox-controls *,
-.has-custom-cursor .video-modal-frame,
-.has-custom-cursor .video-modal-frame * {
-  cursor: auto;
-}
-
+/* The only exception to the circle: the lightbox photo itself needs its
+   native zoom-in/zoom-out magnifier cursor to show instead. */
 .has-custom-cursor .lightbox-frame img {
   cursor: zoom-in;
 }
@@ -98,6 +81,19 @@ body {
 
 body.nav-open {
   overflow: hidden;
+}
+
+/* Mobile-only exit transition (see nav.js): rather than letting the real
+   page navigation reveal whatever was underneath the nav wheel for an
+   instant, the whole screen - header, open nav, main content, all of it -
+   fades to black first, then the browser actually navigates. The new
+   page then fades back in on its own via the page-fade-in animation
+   above, so the viewer never sees the page they were leaving again. */
+body.page-exiting {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 /* Homepage only: skip the generic whole-page fade above - the video
@@ -895,6 +891,10 @@ body:has(.home-hero) { overflow: hidden; }
      list itself sits inside a drawn circle rather than floating full-
      width - sized to comfortably fit "Documentary" (the longest label)
      without crowding its curve. */
+  /* Graceful, not instant - a longer fade with an ease-out curve so it
+     settles in rather than snapping. The circle itself also scales in
+     slightly (0.92 -> 1) alongside the fade, which reads as the whole
+     thing gently arriving rather than just appearing. */
   .site-nav {
     display: flex;
     align-items: center;
@@ -904,7 +904,7 @@ body:has(.home-hero) { overflow: hidden; }
     background: var(--bg);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.5s;
     z-index: 200;
   }
 
@@ -920,6 +920,12 @@ body:has(.home-hero) { overflow: hidden; }
     position: relative;
     width: min(88vw, 420px);
     height: min(88vw, 420px);
+    transform: scale(0.92);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .site-nav.is-open .site-nav-circle {
+    transform: scale(1);
   }
 
   .site-nav-svg {

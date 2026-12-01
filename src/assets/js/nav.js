@@ -9,13 +9,36 @@ toggle.addEventListener("click", () => {
   document.body.classList.toggle("nav-open", isOpen);
 });
 
+// Mobile-only: fade the whole screen to black before actually navigating,
+// rather than letting the real page load reveal whatever was underneath
+// the nav wheel (or the current page, for the logo) for an instant - the
+// destination page fades back in on its own via the page-fade-in
+// animation already in style.css. Desktop navigates immediately as
+// normal; the brief fade isn't wanted there and nothing asked for it.
+const EXIT_FADE_MS = 300;
+
+function navigateWithFade(event, href) {
+  if (!window.matchMedia("(max-width: 640px)").matches) return;
+  event.preventDefault();
+  document.body.classList.add("page-exiting");
+  setTimeout(() => {
+    location.href = href;
+  }, EXIT_FADE_MS);
+}
+
 nav.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
+  link.addEventListener("click", (event) => {
+    const href = link.getAttribute("href");
     nav.classList.remove("is-open");
     toggle.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
     document.body.classList.remove("nav-open");
+    navigateWithFade(event, href);
   });
+});
+
+document.querySelector(".brand").addEventListener("click", (event) => {
+  navigateWithFade(event, event.currentTarget.getAttribute("href"));
 });
 
 function updateScrolledState() {
