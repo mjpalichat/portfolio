@@ -30,13 +30,9 @@ jobs:
         run: npm ci
 
       - name: Build site
-        # PATH_PREFIX is only needed because this project site has no custom
-        # domain yet, so GitHub Pages serves it at /portfolio/ instead of
-        # the root. Once mattpalichat.com is pointed at this Pages site,
-        # delete this env block entirely (pathPrefix then defaults to "/"
-        # in eleventy.config.js, same as local dev) and re-run the workflow.
-        env:
-          PATH_PREFIX: /portfolio/
+        # mattpalichat.com is now the custom domain, serving the site at
+        # root - pathPrefix defaults to "/" (eleventy.config.js), same as
+        # local dev, now that PATH_PREFIX isn't overriding it to /portfolio/.
         run: npx @11ty/eleventy
 
       - name: Setup Pages
