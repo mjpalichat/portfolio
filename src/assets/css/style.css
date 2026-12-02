@@ -13,10 +13,17 @@
 
 /* ---------- Custom cursor (desktop only - see cursor.js) ----------
    .has-custom-cursor is only ever added by JS after it's confirmed a real
-   mouse is present, so hiding the system cursor here never affects touch. */
+   mouse is present, so hiding the system cursor here never affects touch.
+   !important because dozens of elements site-wide (nav links, buttons,
+   the Send button, lightbox triggers...) each set their own ordinary
+   `cursor: pointer` for the no-JS/no-custom-cursor case - plain classes
+   at equal specificity, so without !important the later one in the
+   stylesheet would win the tie and the real system pointer would flash
+   through under our circle, worst during fast mouse movement when the
+   two visibly separate instead of overlapping. */
 .has-custom-cursor,
 .has-custom-cursor * {
-  cursor: none;
+  cursor: none !important;
 }
 
 .custom-cursor {
@@ -49,13 +56,14 @@
 }
 
 /* The only exception to the circle: the lightbox photo itself needs its
-   native zoom-in/zoom-out magnifier cursor to show instead. */
+   native zoom-in/zoom-out magnifier cursor to show instead. !important
+   to outrank the universal cursor:none !important above. */
 .has-custom-cursor .lightbox-frame img {
-  cursor: zoom-in;
+  cursor: zoom-in !important;
 }
 
 .has-custom-cursor .lightbox-frame.is-zoomed img {
-  cursor: zoom-out;
+  cursor: zoom-out !important;
 }
 
 html, body {
@@ -105,6 +113,24 @@ body.page-exiting {
 body:has(.home-hero) {
   animation: none;
   opacity: 1;
+}
+
+/* Contact page: also skip the generic fade - it's a simple form, not
+   something that needs a moment to arrive; the hover underline on the
+   Contact link itself is plenty of transition already. */
+body:has(.contact-wrap) {
+  animation: none;
+  opacity: 1;
+}
+
+/* Exception to the skip above: landing here via our own fade-to-black
+   transition (nav.js's navigateWithFade) already dimmed the previous
+   page to black, so arriving with no fade-in at all would flash straight
+   to full brightness - a jarring "black box" snap, not a fresh-visit
+   instant-video case. .fade-in-forced is only ever added by the inline
+   script below, once, right after that same transition. */
+body:has(.home-hero).fade-in-forced {
+  animation: page-fade-in 0.4s ease both;
 }
 
 body:has(.home-hero) .site-header,
@@ -214,8 +240,8 @@ body:has(.home-hero) .site-header {
    does the "push the other circles apart" part on its own, since growing
    one item's width in a flex row naturally shoves its siblings along the
    main axis, no JS needed. Collapses back to just the letter on hover-out.
-   `.site-nav` (the full word list) only ever renders in the mobile
-   hamburger overlay - see the max-width:640px media query. */
+   `.site-nav` (the full word list) only ever renders in the mobile/
+   tablet overlay - see the max-width:1024px media query. */
 
 .compact-nav {
   display: none;
@@ -303,7 +329,7 @@ body:has(.home-hero) .compact-nav-letter {
   background: var(--text-strong);
 }
 
-@media (min-width: 641px) {
+@media (min-width: 1025px) {
   .site-nav {
     display: none;
   }
@@ -772,17 +798,35 @@ body:has(.home-hero) { overflow: hidden; }
   border-color: var(--text-strong);
 }
 
+/* A circle, not a rectangle - same stroke weight as the other circles on
+   the site (View Reel, the mobile nav). Transparent with white text/
+   outline at rest; on hover the whole circle fills white and the text
+   flips to black, the same fill-on-hover idea as View Reel. */
 .contact-form button {
   margin-top: 24px;
-  padding: 12px 24px;
-  background: var(--text-strong);
-  color: var(--bg);
-  border: none;
+  width: 130px;
+  height: 130px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--text-strong);
+  background: transparent;
+  color: var(--text-strong);
+  font-family: var(--font);
   font-size: 0.95rem;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   cursor: pointer;
-  align-self: flex-start;
+  align-self: center;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.contact-form button:hover,
+.contact-form button:focus-visible {
+  background-color: var(--text-strong);
+  color: var(--bg);
 }
 
 /* ---------- Photo Grid (CSS grid, not masonry columns - reading order
@@ -870,7 +914,9 @@ body:has(.home-hero) { overflow: hidden; }
   .photo-grid { --grid-columns: 1; column-count: 1; }
 }
 
-@media (max-width: 640px) {
+/* Covers phones and tablets alike (up to 1024px = iPad portrait) - Matt
+   wanted the circular nav on tablets too, not the desktop compact-nav. */
+@media (max-width: 1024px) {
   main { padding-top: calc(var(--header-height, 20vh) + 6vh); }
   main:has(> .home-hero) { padding-top: 0; }
 

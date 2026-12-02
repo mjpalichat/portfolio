@@ -97,6 +97,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
   eleventyConfig.addPassthroughCopy({ "src/assets/video": "assets/video" });
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "assets/images" });
+  // Tells GitHub Pages the custom domain once Matt points mattpalichat.com's
+  // DNS here and sets it in repo Settings > Pages - harmless ahead of that,
+  // GitHub just ignores an unset/unverified custom domain's CNAME file.
+  eleventyConfig.addPassthroughCopy({ "src/CNAME": "CNAME" });
 
   registerContentCollection(eleventyConfig, "photography");
   registerContentCollection(eleventyConfig, "design");

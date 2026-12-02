@@ -9,18 +9,27 @@ toggle.addEventListener("click", () => {
   document.body.classList.toggle("nav-open", isOpen);
 });
 
-// Mobile-only: fade the whole screen to black before actually navigating,
-// rather than letting the real page load reveal whatever was underneath
-// the nav wheel (or the current page, for the logo) for an instant - the
-// destination page fades back in on its own via the page-fade-in
-// animation already in style.css. Desktop navigates immediately as
-// normal; the brief fade isn't wanted there and nothing asked for it.
+// Mobile/tablet-only: fade the whole screen to black before actually
+// navigating, rather than letting the real page load reveal whatever was
+// underneath the nav wheel (or the current page, for the logo) for an
+// instant. The destination page normally fades back in on its own via
+// the page-fade-in animation in style.css - except the homepage, which
+// deliberately skips that (its video should show instantly on a fresh
+// visit, not fade from black). That's fine on a fresh visit, but means
+// landing on the homepage via *this* transition would otherwise flash to
+// black then snap straight to full brightness - so a sessionStorage flag
+// tells the next page load to force a quick fade-in this one time,
+// overriding that skip just for this transition. Desktop navigates
+// immediately as normal; the brief fade isn't wanted there.
 const EXIT_FADE_MS = 300;
 
 function navigateWithFade(event, href) {
-  if (!window.matchMedia("(max-width: 640px)").matches) return;
+  if (!window.matchMedia("(max-width: 1024px)").matches) return;
   event.preventDefault();
   document.body.classList.add("page-exiting");
+  try {
+    sessionStorage.setItem("fadeInNext", "1");
+  } catch (e) {}
   setTimeout(() => {
     location.href = href;
   }, EXIT_FADE_MS);

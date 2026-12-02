@@ -29,6 +29,20 @@
 {% set prevUrl = (pageOrder[currentIndex - 1] | url) if currentIndex > 0 else "" %}
 {% set nextUrl = (pageOrder[currentIndex + 1] | url) if (currentIndex > -1 and currentIndex < pageOrder.length - 1) else "" %}
 <body data-prev-url="{{ prevUrl }}" data-next-url="{{ nextUrl }}">
+  <!-- Runs synchronously, on every page, before anything below is parsed -
+       consumes the one-shot flag nav.js's navigateWithFade sets right
+       before a fade-to-black transition, so this one load gets a matching
+       fade-in even on the homepage (which otherwise always skips it - see
+       style.css). Removed immediately so a later hard refresh of whatever
+       page this lands on doesn't incorrectly fade in again. -->
+  <script>
+    try {
+      if (sessionStorage.getItem("fadeInNext")) {
+        sessionStorage.removeItem("fadeInNext");
+        document.body.classList.add("fade-in-forced");
+      }
+    } catch (e) {}
+  </script>
   {% if page.url == '/' %}
   <!-- Runs synchronously, before the header below is even parsed, so a
        returning visitor's header/button never visibly flash hidden-then-
