@@ -13,7 +13,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | url }}?v={{ v }}">
+  <!-- The MP mark, white-on-black so it reads in a light-theme browser
+       tab too (the source logo is a transparent white mark alone, which
+       would vanish there) - generated once from mp-logo.png, not
+       regenerated at build time. -->
+  <link rel="icon" href="{{ '/assets/images/favicon/favicon.ico' | url }}" sizes="32x32">
+  <link rel="icon" type="image/png" href="{{ '/assets/images/favicon/favicon-32.png' | url }}" sizes="32x32">
+  <link rel="icon" type="image/png" href="{{ '/assets/images/favicon/icon-192.png' | url }}" sizes="192x192">
+  <link rel="apple-touch-icon" href="{{ '/assets/images/favicon/apple-touch-icon.png' | url }}">
 </head>
 {% set navItems = [
   { label: "Narrative", url: "/narrative/" },
@@ -147,7 +155,7 @@
        so it's safe to include on every page rather than per-page. -->
   <div class="custom-cursor" id="custom-cursor" aria-hidden="true"></div>
 
-  <script src="{{ '/assets/js/nav.js' | url }}" defer></script>
-  <script src="{{ '/assets/js/cursor.js' | url }}" defer></script>
+  <script src="{{ '/assets/js/nav.js' | url }}?v={{ v }}" defer></script>
+  <script src="{{ '/assets/js/cursor.js' | url }}?v={{ v }}" defer></script>
 </body>
 </html>

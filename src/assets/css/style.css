@@ -329,7 +329,13 @@ body:has(.home-hero) .compact-nav-letter {
   background: var(--text-strong);
 }
 
-@media (min-width: 1025px) {
+/* (hover: hover) and (pointer: fine) is the real test for "desktop" -
+   width alone misclassifies a tablet in landscape (an iPad in landscape
+   is often wider than 1024px, so a width-only breakpoint would flip it
+   to the desktop nav on rotation) or a touchscreen laptop. Any device
+   that's actually touch-primary (no hover, a coarse/finger pointer)
+   stays on the circular nav regardless of its width or orientation. */
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
   .site-nav {
     display: none;
   }
@@ -464,11 +470,29 @@ body:has(.home-hero) { overflow: hidden; }
   z-index: -1;
 }
 
+/* A landscape phone is wide enough to miss the reel-mobile.mp4 source
+   below (that's keyed on width <=640px) but short enough that covering
+   that width crops hard off the top and bottom of the default 16:9
+   source - with the subject's head sitting in the top third of frame,
+   centered cropping cut it off. Biasing toward the top keeps the head
+   in frame at the cost of some legs/ground, which is the right trade. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .home-video {
+    object-position: center 15%;
+  }
+}
+
 .home-reel-btn {
   position: relative;
   overflow: hidden;
-  width: clamp(110px, 12vw, 150px);
-  height: clamp(110px, 12vw, 150px);
+  /* One flat size everywhere - the vw-based clamp this used to be made
+     the circle genuinely different sizes on phone vs. tablet vs. desktop
+     (a wider viewport pushed it toward the 150px end), which read as
+     inconsistent/"too wide" on some devices. 110px is what phones were
+     already landing on, so this keeps that look and just stops it from
+     drifting larger anywhere else. */
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
   border: 2px solid var(--text-strong);
   background: transparent;
@@ -804,8 +828,8 @@ body:has(.home-hero) { overflow: hidden; }
    flips to black, the same fill-on-hover idea as View Reel. */
 .contact-form button {
   margin-top: 24px;
-  width: 130px;
-  height: 130px;
+  width: 90px;
+  height: 90px;
   padding: 0;
   display: flex;
   align-items: center;
@@ -914,9 +938,10 @@ body:has(.home-hero) { overflow: hidden; }
   .photo-grid { --grid-columns: 1; column-count: 1; }
 }
 
-/* Covers phones and tablets alike (up to 1024px = iPad portrait) - Matt
-   wanted the circular nav on tablets too, not the desktop compact-nav. */
-@media (max-width: 1024px) {
+/* Covers phones and tablets alike (up to 1024px wide, or any touch-
+   primary device regardless of width/orientation - see the desktop
+   block's own comment above for why both tests are needed). */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
   main { padding-top: calc(var(--header-height, 20vh) + 6vh); }
   main:has(> .home-hero) { padding-top: 0; }
 
@@ -961,11 +986,15 @@ body:has(.home-hero) { overflow: hidden; }
 
   /* The circle's outline is drawn by the SVG itself (a <circle>, sized to
      match the text arcs exactly) rather than a CSS border, since the
-     curved nav words need real SVG geometry anyway - one shape owns both. */
+     curved nav words need real SVG geometry anyway - one shape owns both.
+     Constrained by *both* vw and vh, not just width - a landscape phone
+     or tablet has much less height than width, and sizing off width
+     alone let the circle run taller than the viewport and get clipped
+     top and bottom. */
   .site-nav-circle {
     position: relative;
-    width: min(88vw, 420px);
-    height: min(88vw, 420px);
+    width: min(88vw, 88vh, 420px);
+    height: min(88vw, 88vh, 420px);
     transform: scale(0.92);
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -1010,13 +1039,19 @@ body:has(.home-hero) { overflow: hidden; }
   }
 
   /* About has no curve to sit on - it's the plain, centered word left
-     open in the circle's middle third, per Matt's mockup. */
+     open in the circle's middle third, per Matt's mockup. Its font-size
+     has to track the circle's own size with the exact same formula the
+     SVG arc text renders at (17.7 user-units * circle-width/400) - on a
+     phone the circle caps out small enough that this lands on the same
+     ~15.2px as the old fixed 0.95rem, but on a tablet's bigger circle a
+     fixed rem size stayed tiny while the curved words visibly grew,
+     which is why it read as "too small" there. */
   .site-nav-about {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(calc(-50% + 3px), -50%);
-    font-size: 0.95rem;
+    font-size: min(3.894vw, 3.894vh, 18.585px);
     font-weight: 400;
     letter-spacing: 0.04em;
     text-transform: uppercase;

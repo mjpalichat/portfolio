@@ -92,6 +92,12 @@ function registerContentCollection(eleventyConfig, section) {
 }
 
 export default function (eleventyConfig) {
+  // Cache-busting: a fresh value every build, appended as ?v=... to every
+  // local CSS/JS <link>/<script> tag (see base.njk and the per-page script
+  // tags) - without it, a returning visitor's browser can keep serving a
+  // stale cached copy of style.css/cursor.js/etc. indefinitely after a
+  // deploy, since none of those URLs otherwise change between builds.
+  eleventyConfig.addGlobalData("v", () => Date.now());
   eleventyConfig.addNunjucksAsyncShortcode("responsiveImage", imageShortcode);
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "assets/css" });
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });

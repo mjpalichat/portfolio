@@ -30,4 +30,17 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   document.addEventListener("mouseleave", () => {
     cursor.classList.remove("is-active");
   });
+
+  // The browser Fullscreen API only paints the fullscreen element (and
+  // its own descendants) - everything else in the document, including
+  // this cursor div living at the top of <body>, stops being rendered at
+  // all while something else is fullscreen (the lightbox's own
+  // fullscreen toggle). That's what made the circle vanish/flicker and
+  // let the real system cursor show through in fullscreen - moving the
+  // div into whichever element is actually fullscreen keeps it part of
+  // what's being painted; moving it back to <body> on exit restores the
+  // normal case.
+  document.addEventListener("fullscreenchange", () => {
+    (document.fullscreenElement || document.body).appendChild(cursor);
+  });
 }
