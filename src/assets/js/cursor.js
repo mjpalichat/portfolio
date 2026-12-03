@@ -17,18 +17,50 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   // same time just looked like two cursors stacked on each other.
   const NATIVE_CURSOR_SELECTOR = ".lightbox-frame img";
 
-  // The video modal needs its own check, not just a NATIVE_CURSOR_SELECTOR
+  // The video modal needs a coordinate check, not a NATIVE_CURSOR_SELECTOR
   // entry: mousemove stops reaching this document at all once the pointer
-  // is truly over the cross-origin iframe (a hard browser limitation, not
-  // something a selector can see coming), so by the time .video-modal-frame
-  // itself would match, it's already too late - the circle is left frozen
-  // in place, visible, with the iframe's own cursor now showing under it.
-  // Keying off the whole .video-modal overlay instead means this fires on
-  // a real, reliably-delivered mousemove well before the pointer ever
-  // reaches the iframe. The close button is carved back out so it keeps
-  // the circle, same as every other button on the site.
-  function isInVideoModal(target) {
-    return !!target.closest(".video-modal") && !target.closest(".video-modal-close");
+  // is truly over the cross-origin iframe (a hard browser limitation), so
+  // by the time .video-modal-frame itself would match as e.target, it's
+  // already too late - and .video-modal (which does reliably receive
+  // mousemove) covers the *entire* screen while open, so keying off that
+  // instead hid the circle anywhere on screen, not just near the video.
+  // Checking the frame's actual rect against the pointer's coordinates -
+  // regardless of what e.target reports - fixes the "shows everywhere"
+  // problem, but introduces a subtler one: the *last* move event to
+  // arrive before the dead zone swallows the rest lands only a pixel or
+  // two short of the true edge (confirmed by tracing it), and nothing
+  // ever updates again after that - so without a margin, the circle
+  // freezes hidden a couple of pixels early (fine) but can just as
+  // easily freeze *visible* a couple of pixels early depending on
+  // exactly where that last event happened to land, and then stays
+  // visible, floating over the video, for as long as it's hovered. A
+  // buffer well past that margin means the last live event is reliably
+  // already inside the padded zone, so it always freezes hidden.
+  const VIDEO_FRAME_BUFFER = 20;
+
+  function isOverVideoFrame(x, y) {
+    const modal = document.getElementById("video-modal");
+    const frame = document.querySelector(".video-modal-frame");
+    if (!modal || modal.hidden || !frame) return false;
+    const r = frame.getBoundingClientRect();
+    return (
+      x >= r.left - VIDEO_FRAME_BUFFER &&
+      x <= r.right + VIDEO_FRAME_BUFFER &&
+      y >= r.top - VIDEO_FRAME_BUFFER &&
+      y <= r.bottom + VIDEO_FRAME_BUFFER
+    );
+  }
+
+  let lastX = -100;
+  let lastY = -100;
+
+  function updateCursor(x, y, target) {
+    const isNativeZone =
+      !!target.closest(NATIVE_CURSOR_SELECTOR) || isOverVideoFrame(x, y);
+    cursor.classList.toggle("is-active", !isNativeZone);
+    if (isNativeZone) return;
+    cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    cursor.classList.toggle("is-hover", !!target.closest(HOVER_SELECTOR));
   }
 
   document.documentElement.classList.add("has-custom-cursor");
@@ -36,12 +68,9 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   document.addEventListener(
     "mousemove",
     (e) => {
-      const isNativeZone =
-        !!e.target.closest(NATIVE_CURSOR_SELECTOR) || isInVideoModal(e.target);
-      cursor.classList.toggle("is-active", !isNativeZone);
-      if (isNativeZone) return;
-      cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
-      cursor.classList.toggle("is-hover", !!e.target.closest(HOVER_SELECTOR));
+      lastX = e.clientX;
+      lastY = e.clientY;
+      updateCursor(lastX, lastY, e.target);
     },
     { passive: true }
   );
@@ -49,6 +78,21 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   document.addEventListener("mouseleave", () => {
     cursor.classList.remove("is-active");
   });
+
+  // Opening the video modal (a click, not a move) left the circle sitting
+  // wherever it last was until the next real mousemove came in - visible
+  // right over the video it should already be hidden for, for however
+  // long the mouse happened to stay still. Re-running the same check
+  // against the last known pointer position the instant the modal opens
+  // fixes that without waiting for movement.
+  const videoModal = document.getElementById("video-modal");
+  if (videoModal) {
+    new MutationObserver(() => {
+      if (!videoModal.hidden) {
+        updateCursor(lastX, lastY, document.elementFromPoint(lastX, lastY) || document.body);
+      }
+    }).observe(videoModal, { attributes: true, attributeFilter: ["hidden"] });
+  }
 
   // The browser Fullscreen API only paints the fullscreen element (and
   // its own descendants) - everything else in the document, including
