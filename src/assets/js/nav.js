@@ -9,22 +9,25 @@ toggle.addEventListener("click", () => {
   document.body.classList.toggle("nav-open", isOpen);
 });
 
-// Mobile/tablet-only: fade the whole screen to black before actually
-// navigating, rather than letting the real page load reveal whatever was
-// underneath the nav wheel (or the current page, for the logo) for an
-// instant. The destination page normally fades back in on its own via
-// the page-fade-in animation in style.css - except the homepage, which
-// deliberately skips that (its video should show instantly on a fresh
-// visit, not fade from black). That's fine on a fresh visit, but means
-// landing on the homepage via *this* transition would otherwise flash to
-// black then snap straight to full brightness - so a sessionStorage flag
-// tells the next page load to force a quick fade-in this one time,
-// overriding that skip just for this transition. Desktop navigates
-// immediately as normal; the brief fade isn't wanted there.
+// Mobile/tablet-only, nav-wheel links only (not the logo or Contact,
+// which just navigate immediately - Matt didn't want the fade there):
+// fades the whole screen to black before actually navigating, rather
+// than letting the real page load reveal whatever was underneath the
+// nav wheel for an instant. The destination page normally fades back in
+// on its own via the page-fade-in animation in style.css - except the
+// homepage, which deliberately skips that (its video should show
+// instantly on a fresh visit, not fade from black). That's fine on a
+// fresh visit, but means landing on the homepage via *this* transition
+// would otherwise flash to black then snap straight to full brightness -
+// so a sessionStorage flag tells the next page load to force a quick
+// fade-in this one time, overriding that skip just for this transition.
+// Desktop navigates immediately as normal; the brief fade isn't wanted
+// there. Same touch-primary-or-narrow test as the circular nav itself
+// (style.css) - a tablet in landscape still counts as "mobile" here.
 const EXIT_FADE_MS = 300;
 
 function navigateWithFade(event, href) {
-  if (!window.matchMedia("(max-width: 1024px)").matches) return;
+  if (!window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)").matches) return;
   event.preventDefault();
   document.body.classList.add("page-exiting");
   try {
@@ -44,10 +47,6 @@ nav.querySelectorAll("a").forEach((link) => {
     document.body.classList.remove("nav-open");
     navigateWithFade(event, href);
   });
-});
-
-document.querySelector(".brand").addEventListener("click", (event) => {
-  navigateWithFade(event, event.currentTarget.getAttribute("href"));
 });
 
 function updateScrolledState() {

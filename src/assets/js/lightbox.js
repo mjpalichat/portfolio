@@ -86,11 +86,26 @@ if (gallery) {
     closeBtn.focus();
   }
 
-  function close() {
-    if (document.fullscreenElement) document.exitFullscreen();
+  function finishClose() {
     lightbox.hidden = true;
     frame.innerHTML = "";
     if (lastTrigger) lastTrigger.focus();
+  }
+
+  function close() {
+    // Hiding the lightbox is what cursor.js's fullscreenchange handler
+    // depends on to move the custom cursor back out of it - exitFullscreen()
+    // is async, so hiding the lightbox immediately (not waiting for it to
+    // resolve) raced that handler and could hide the lightbox, with the
+    // cursor div still inside it, before the cursor got moved back to
+    // <body>, flashing the real system cursor for a moment. Waiting for
+    // the exit to actually finish first (on every path, including the
+    // rare case it rejects) closes them in the right order.
+    if (document.fullscreenElement) {
+      document.exitFullscreen().then(finishClose, finishClose);
+    } else {
+      finishClose();
+    }
   }
 
   function toggleFullscreen() {

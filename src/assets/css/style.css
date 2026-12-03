@@ -55,15 +55,21 @@
   background-color: var(--text-strong);
 }
 
-/* The only exception to the circle: the lightbox photo itself needs its
-   native zoom-in/zoom-out magnifier cursor to show instead. !important
-   to outrank the universal cursor:none !important above. */
+/* Two exceptions to the circle: the lightbox photo needs its native
+   zoom-in/zoom-out magnifier cursor, and the video modal's iframe is a
+   separate document that draws its own cursor regardless, so ours
+   should get out of the way there instead of floating on top of it.
+   !important to outrank the universal cursor:none !important above. */
 .has-custom-cursor .lightbox-frame img {
   cursor: zoom-in !important;
 }
 
 .has-custom-cursor .lightbox-frame.is-zoomed img {
   cursor: zoom-out !important;
+}
+
+.has-custom-cursor .video-modal-frame {
+  cursor: auto !important;
 }
 
 html, body {
@@ -774,7 +780,9 @@ body:has(.home-hero) { overflow: hidden; }
 .contact-wrap {
   max-width: 480px;
   margin: 0 auto;
-  padding: 0 clamp(24px, 6vw, 80px) 40px;
+  /* Extra room below Send specifically - 40px read as basically none once
+     the circle itself (90px) was sitting right at the bottom edge. */
+  padding: 0 clamp(24px, 6vw, 80px) 100px;
 }
 
 .contact-form {
@@ -938,6 +946,14 @@ body:has(.home-hero) { overflow: hidden; }
   .photo-grid { --grid-columns: 1; column-count: 1; }
 }
 
+/* A landscape phone is wide enough (usually 700-930px) to fall between
+   the two breakpoints above and land on 1 column, which wastes almost
+   all of that width - 3, matching desktop, actually fits and reads much
+   better. Same landscape-phone detection as the video crop fix above. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .photo-grid { --grid-columns: 3; column-count: 3; }
+}
+
 /* Covers phones and tablets alike (up to 1024px wide, or any touch-
    primary device regardless of width/orientation - see the desktop
    block's own comment above for why both tests are needed). */
@@ -993,8 +1009,13 @@ body:has(.home-hero) { overflow: hidden; }
      top and bottom. */
   .site-nav-circle {
     position: relative;
-    width: min(88vw, 88vh, 420px);
-    height: min(88vw, 88vh, 420px);
+    /* dvh, not vh - mobile Safari's vh is the *largest* possible viewport
+       height, ignoring its own collapsible address/tab bars, so sizing
+       against it let the circle overflow the actually-visible area
+       (clipped behind the browser chrome) even though it technically fit
+       the nominal vh figure. dvh tracks what's really on screen. */
+    width: min(88vw, 88dvh, 420px);
+    height: min(88vw, 88dvh, 420px);
     transform: scale(0.92);
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -1051,7 +1072,7 @@ body:has(.home-hero) { overflow: hidden; }
     top: 50%;
     left: 50%;
     transform: translate(calc(-50% + 3px), -50%);
-    font-size: min(3.894vw, 3.894vh, 18.585px);
+    font-size: min(3.894vw, 3.894dvh, 18.585px);
     font-weight: 400;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -1059,4 +1080,19 @@ body:has(.home-hero) { overflow: hidden; }
   }
 
   .nav-toggle { display: flex; }
+}
+
+/* A landscape tablet (not just a phone - iPad landscape is ~800-900px
+   tall) has much less vertical room than the 20vh/6vh top clearance
+   the block above assumes, so the Contact form's Name/Email/Message/
+   Send stack ran past the bottom of the screen, under Safari's own
+   toolbar. Less top clearance here pulls the whole form up so Send
+   actually clears it - placed after the block above so it wins the tie
+   on main's padding-top when both match (any landscape tablet/phone).
+   dvh, not vh, for the same reason as the nav circle elsewhere - vh
+   ignores Safari's own collapsing chrome and overstates the real
+   available height. */
+@media (orientation: landscape) and (max-height: 900px) {
+  main { padding-top: calc(var(--header-height, 15dvh) + 2dvh); }
+  .contact-wrap { padding-bottom: 40px; }
 }
