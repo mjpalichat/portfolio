@@ -14,6 +14,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@100..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | url }}?v={{ v }}">
+  <!-- Runs synchronously, as early as possible, so the system cursor is
+       hidden from the very first paint on every fresh page load - not
+       just once cursor.js (deferred, so it only runs after the whole
+       page has parsed) gets around to adding this same class. Without
+       this, a real mouse could see the system cursor flash through for
+       however long that page took to parse, every time a link
+       navigated to a new page - worse on a slower-loading page, hence
+       "sometimes." cursor.js still adds the class too (harmless no-op
+       if already present), as a fallback. -->
+  <script>
+    try {
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        document.documentElement.classList.add("has-custom-cursor");
+      }
+    } catch (e) {}
+  </script>
   <!-- The MP mark, white-on-black so it reads in a light-theme browser
        tab too (the source logo is a transparent white mark alone, which
        would vanish there) - generated once from mp-logo.png, not
