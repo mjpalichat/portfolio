@@ -15,7 +15,15 @@
   --nav-font-size-collapsed: 0.85rem;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  /* iOS Safari's default tap feedback: a gray/black rectangle flashes
+     over whatever link/button you tap, for as long as it takes the
+     resulting navigation to land - no CSS anywhere was suppressing it,
+     so tapping the MP logo, Contact, or any nav item flashed a visible
+     box around the text every time. This is the standard fix. */
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* ---------- Custom cursor (desktop only - see cursor.js) ----------
    .has-custom-cursor is only ever added by JS after it's confirmed a real
@@ -108,10 +116,16 @@ body.nav-open {
    instant, the whole screen - header, open nav, main content, all of it -
    fades to black first, then the browser actually navigates. The new
    page then fades back in on its own via the page-fade-in animation
-   above, so the viewer never sees the page they were leaving again. */
+   above, so the viewer never sees the page they were leaving again.
+   !important because body:has(.home-hero)/.contact-wrap below are
+   defined later at equal specificity (both just `body` + one
+   pseudo-class/class) - leaving from Home or Contact specifically was
+   winning that tie and holding opacity at 1 the entire fade duration,
+   so the nav wheel appeared to just vanish instantly instead of fading,
+   right before the next page snapped in. */
 body.page-exiting {
-  animation: none;
-  opacity: 0;
+  animation: none !important;
+  opacity: 0 !important;
   transition: opacity 0.3s ease;
   pointer-events: none;
 }
