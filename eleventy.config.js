@@ -103,6 +103,13 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
   eleventyConfig.addPassthroughCopy({ "src/assets/video": "assets/video" });
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "assets/images" });
+  // Safari (and some other tools/crawlers) requests /favicon.ico at the
+  // site root directly, ignoring the <link rel="icon"> tags in base.njk
+  // entirely in some cases - a copy here is the standard belt-and-
+  // suspenders fix, on top of the real multi-size set already linked.
+  eleventyConfig.addPassthroughCopy({
+    "src/assets/images/favicon/favicon.ico": "favicon.ico",
+  });
   // Tells GitHub Pages the custom domain once Matt points mattpalichat.com's
   // DNS here and sets it in repo Settings > Pages - harmless ahead of that,
   // GitHub just ignores an unset/unverified custom domain's CNAME file.

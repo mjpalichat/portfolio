@@ -4,7 +4,13 @@
   --text-strong: #ffffff;
   --border: #232323;
   --font: "M PLUS 2", Helvetica, Arial, "Segoe UI", sans-serif;
-  --grid-gap: 10px;
+  /* One value, used everywhere the grid appears (Photography, Design,
+     MV, Narrative, Documentary) - already the same on every device, so
+     "too far apart on landscape phone/iPad" was really just "too far
+     apart," period. Tightened globally rather than overridden per
+     breakpoint, so it stays the one real answer to "how far apart are
+     the grid images" everywhere. */
+  --grid-gap: 6px;
   --nav-font-size: clamp(1rem, 1.5vw, 1.25rem);
   --nav-font-size-collapsed: 0.85rem;
 }
@@ -513,6 +519,21 @@ body:has(.home-hero) { overflow: hidden; }
   transform: translateX(-7px);
 }
 
+/* Smaller and nudged down from true center - a landscape phone's short
+   viewport left the full-size circle sitting high and large relative to
+   how little vertical room there actually is. Placed after the base
+   rule above (same selector, same specificity) so it actually wins when
+   both match, instead of losing the source-order tie to it. Keeps the
+   existing -7px horizontal nudge, just adds the vertical one alongside
+   it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .home-reel-btn {
+    width: 80px;
+    height: 80px;
+    transform: translate(-7px, 30px);
+  }
+}
+
 /* Hover/focus preview: self-hosted (not the Vimeo embed, which could sit
    on a loading/verification screen or letterbox instead of filling the
    circle), so a plain object-fit:cover crop works directly - no oversizing
@@ -958,7 +979,13 @@ body:has(.home-hero) { overflow: hidden; }
    primary device regardless of width/orientation - see the desktop
    block's own comment above for why both tests are needed). */
 @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  main { padding-top: calc(var(--header-height, 20vh) + 6vh); }
+  /* dvh, not vh - same reasoning as the nav circle and the iPad-landscape
+     Contact fix elsewhere: vh is Safari's *largest* possible viewport,
+     ignoring its own collapsing chrome, so content sized against it can
+     run past the bottom of what's actually visible once that chrome is
+     on screen - which is exactly what pushed Contact's Send button
+     under Safari's toolbar on a portrait phone too, not just landscape. */
+  main { padding-top: calc(var(--header-height, 20dvh) + 6dvh); }
   main:has(> .home-hero) { padding-top: 0; }
 
   /* Contact (left) / MP logo (center) / nav toggle (right), per Matt's
