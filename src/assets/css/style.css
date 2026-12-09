@@ -546,6 +546,14 @@ body:has(.home-hero) { overflow: hidden; }
     height: 80px;
     transform: translate(-7px, 30px);
   }
+
+  /* "View Reel" wrapped to two stacked lines at this size, reading top-
+     to-bottom instead of left-to-right like every other device - a
+     smaller, single-line label is the trade Matt wants for uniformity. */
+  .home-reel-btn-label {
+    font-size: 0.5rem;
+    white-space: nowrap;
+  }
 }
 
 /* Hover/focus preview: self-hosted (not the Vimeo embed, which could sit
@@ -987,6 +995,26 @@ body:has(.home-hero) { overflow: hidden; }
    better. Same landscape-phone detection as the video crop fix above. */
 @media (orientation: landscape) and (max-height: 500px) {
   .photo-grid { --grid-columns: 3; column-count: 3; }
+}
+
+/* Narrative and Documentary specifically (see the photo-grid-2col class
+   in their own templates, not applied to Photography/Design/MV) - with
+   only a handful of items each right now, 2 columns fills the page
+   better than 3 does. No media query, so it wins the source-order tie
+   against every breakpoint above regardless of width/orientation
+   (desktop, iPad/iPhone landscape) - except portrait phone, which keeps
+   its own 1-column layout via the rule just below. Revisit once Matt
+   has 9 visuals in either section - that's probably back to 3. */
+.photo-grid-2col {
+  --grid-columns: 2;
+  column-count: 2;
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .photo-grid-2col {
+    --grid-columns: 1;
+    column-count: 1;
+  }
 }
 
 /* Covers phones and tablets alike (up to 1024px wide, or any touch-

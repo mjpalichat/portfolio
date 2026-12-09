@@ -49,6 +49,23 @@ nav.querySelectorAll("a").forEach((link) => {
   });
 });
 
+// The logo always links home, and normally just navigates instantly
+// (same as Contact - no fade wanted there either). But clicking it
+// while *already* on the homepage is really just reloading the same
+// page, and the homepage's video deliberately never fades in on a
+// fresh visit - so that reload was a hard, jarring blink (old frame to
+// black to new frame snapping in) instead of a graceful transition like
+// every other page gets. Routing just this one case through the same
+// fade-then-navigate path everything else uses fixes that.
+const brand = document.querySelector(".brand");
+if (brand) {
+  brand.addEventListener("click", (event) => {
+    if (location.pathname === "/") {
+      navigateWithFade(event, event.currentTarget.getAttribute("href"));
+    }
+  });
+}
+
 function updateScrolledState() {
   header.classList.toggle("is-scrolled", window.scrollY > 40);
 }

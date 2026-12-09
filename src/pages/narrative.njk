@@ -3,14 +3,14 @@ layout: layouts/base.njk
 title: Narrative — Matt Palichat
 permalink: /narrative/
 ---
-<div class="photo-grid">
+<div class="photo-grid photo-grid-2col">
 {% for item in collections.narrative %}
   <figure class="mv-card">
     <a href="https://www.youtube.com/watch?v={{ item.data.youtube_id }}"
        class="mv-play"
        data-youtube-id="{{ item.data.youtube_id }}"
        aria-label="Play {{ item.data.title }}">
-      {% responsiveImage "./src/content/narrative/originals/" + item.data.image, item.data.alt, "narrative" %}
+      {% responsiveImage "./src/content/narrative/originals/" + item.data.image, item.data.alt, "narrative", "(max-width: 760px) 100vw, 50vw" %}
       <figcaption>
         <span class="mv-title">{{ item.data.title }}</span>
         <span class="mv-credit">{{ item.data.credit }}</span>
