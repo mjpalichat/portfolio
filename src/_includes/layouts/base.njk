@@ -79,6 +79,18 @@
   </script>
   {% endif %}
 
+  {% if page.url == '/music/' %}
+  <!-- Same anti-flash idiom as introSeen above: a returning visitor who's
+       already opened the laptop once (music.js sets this permanently, not
+       per-session) sees it already open on arrival, instead of replaying
+       the power-on/lid-open animation every visit. -->
+  <script>
+    try {
+      if (localStorage.getItem("musicLaptopOpened")) document.body.classList.add("laptop-opened");
+    } catch (e) {}
+  </script>
+  {% endif %}
+
   <header class="site-header" id="site-header">
     <div class="header-left">
       <a class="brand" href="{{ '/' | url }}" aria-label="Matt Palichat">
@@ -165,6 +177,21 @@
     {{ content | safe }}
   </main>
 
+  <!-- Persistent mini audio player (The Vault, on /music/) - always
+       rendered, hidden via [hidden] until player.js (loaded on every page)
+       has an active track. State lives in sessionStorage so it survives a
+       real page navigation - same "safe to include on every page, inert
+       until needed" reasoning as .custom-cursor just below. -->
+  <div class="mini-player" id="mini-player" hidden>
+    <img class="mini-player-artwork" alt="" aria-hidden="true">
+    <div class="mini-player-info">
+      <span class="mini-player-title"></span>
+      <span class="mini-player-artist"></span>
+    </div>
+    <button class="mini-player-playpause" id="mini-player-playpause" aria-label="Play" aria-pressed="false"></button>
+    <button class="mini-player-close" id="mini-player-close" aria-label="Remove player">&times;</button>
+  </div>
+
   <!-- Desktop-only (cursor.js checks hover:hover + pointer:fine before
        doing anything) - replaces the system arrow with a circle that
        fills white over anything clickable. Hidden/inert everywhere else,
@@ -172,6 +199,7 @@
   <div class="custom-cursor" id="custom-cursor" aria-hidden="true"></div>
 
   <script src="{{ '/assets/js/nav.js' | url }}?v={{ v }}" defer></script>
+  <script src="{{ '/assets/js/player.js' | url }}?v={{ v }}" defer></script>
   <script src="{{ '/assets/js/cursor.js' | url }}?v={{ v }}" defer></script>
 </body>
 </html>

@@ -1,3 +1,8 @@
 node_modules/
 _site/
 .DS_Store
+
+# Local-only test audio for the Music/Vault player - real demo tracks are
+# hosted externally (Cloudflare R2), never committed to this repo. See
+# src/content/vault/items/*.md's audio_url for the placeholder pointing here.
+src/assets/audio/

@@ -448,6 +448,108 @@ body:has(.home-hero) { overflow: hidden; }
   transform: scale(1);
 }
 
+/* ---------- Mini player (persistent across pages - see player.js) ----------
+   Sits above the header (100) since it's its own floating piece of chrome,
+   but below the mobile nav toggle/overlay (200/210) so the full-screen nav
+   correctly covers it while open - and well below the video modal/lightbox
+   (1000) and the custom cursor (9999). Fixed bottom-center, Spotify/Apple-
+   Music-web-player style - the simplest placement that can't collide with
+   the header's own fixed 3-column layout, which has no spare room for it. */
+.mini-player {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  background: rgba(0, 0, 0, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 16px 8px 8px;
+  color: var(--text-strong);
+}
+
+.mini-player[hidden] {
+  display: none;
+}
+
+/* Reserves room so the bar never sits over the bottom of the page's own
+   content - live, not a one-time measurement, since :has() re-evaluates
+   automatically as player.js toggles [hidden] on #mini-player, the same
+   idiom already used for body:has(.home-hero) etc. elsewhere in this file. */
+body:has(.mini-player:not([hidden])) main {
+  padding-bottom: 90px;
+}
+
+.mini-player-artwork {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.mini-player-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 160px;
+}
+
+.mini-player-title,
+.mini-player-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-player-title {
+  font-size: 0.85rem;
+}
+
+.mini-player-artist {
+  font-size: 0.7rem;
+  color: var(--text);
+}
+
+.mini-player-playpause,
+.mini-player-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--text-strong);
+  background: none;
+  color: var(--text-strong);
+  cursor: pointer;
+  padding: 0;
+}
+
+.mini-player-playpause::before {
+  content: "\23F8"; /* pause glyph - the icon shown reflects the action
+                        available, i.e. "tap to pause" while playing */
+  font-size: 0.7rem;
+}
+
+.mini-player:not(.is-playing) .mini-player-playpause::before {
+  content: "\25B6"; /* play glyph */
+}
+
+/* Autoplay-after-navigation was rejected by the browser - the bar still
+   shows the right track, but visibly paused with a nudge to tap play,
+   rather than silently claiming to be playing when it isn't. */
+.mini-player.needs-tap-to-resume .mini-player-playpause {
+  animation: tap-to-resume-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tap-to-resume-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
 /* ---------- Empty state (a section with no content yet) ---------- */
 
 .empty-state {
@@ -1170,4 +1272,302 @@ body:has(.home-hero) { overflow: hidden; }
   body:has(.contact-wrap) main {
     padding-top: calc(var(--header-height, 20dvh) + 2dvh);
   }
+}
+
+/* ---------- Music: laptop intro (see music.js) ----------
+   Flat white-stroke-on-black line art, matching the site's existing
+   circle/line motif (the nav wheel, View Reel button, Contact's Send
+   button are all thin white-stroke circles) rather than a photorealistic
+   laptop render - cheaper to build and reads as part of the same visual
+   language. Deliberately not a literal Apple MacBook shape/logo. The two
+   SVG groups crossfade (not a literal 3D hinge rotation - nothing else on
+   this site uses CSS 3D, and a true hinge needs careful perspective tuning
+   to not look broken) while the power circle lights up first, so the two
+   steps ("circle powers on," then "laptop opens") read as sequential, not
+   simultaneous - see music.js's POWER_ON_MS/OPEN_MS timing. */
+.music-wrap {
+  padding: clamp(24px, 6vw, 80px);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.music-laptop {
+  position: relative;
+  width: min(90vw, 700px);
+  aspect-ratio: 400 / 280;
+  margin: 10vh auto 0;
+  color: var(--text-strong);
+}
+
+.music-wrap:has(.music-panel:not([hidden])) .music-laptop {
+  display: none;
+}
+
+.music-laptop-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#laptop-open {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+#laptop-closed {
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+.music-laptop.is-open #laptop-open {
+  opacity: 1;
+}
+
+.music-laptop.is-open #laptop-closed {
+  opacity: 0;
+}
+
+.laptop-power {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  width: 15%;
+  aspect-ratio: 1;
+  min-width: 36px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.4s ease;
+}
+
+.music-laptop.is-open .laptop-power {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.laptop-power-circle {
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  border: 2px solid var(--text-strong);
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.music-laptop.is-powering-on .laptop-power-circle {
+  background-color: var(--text-strong);
+  box-shadow: 0 0 24px var(--text-strong);
+}
+
+/* opacity+visibility, not the [hidden] attribute - same idiom .site-nav
+   uses above, and for the same two reasons: [hidden]'s default
+   display:none can't transition (no frame to fade from), and visibility
+   (unlike opacity alone) correctly pulls the still-invisible buttons out
+   of hit-testing and the keyboard tab order before the laptop's open. */
+.music-desktop {
+  position: absolute;
+  /* Matches #laptop-open's inner screen rect (x=102,y=32,w=196,h=118 of
+     the SVG's 400x280 viewBox) exactly, as percentages of that viewBox. */
+  left: 25.5%;
+  top: 11.43%;
+  width: 49%;
+  height: 42.14%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6% 4%;
+  align-content: center;
+  justify-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+
+.music-desktop.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Real desktop icons, not form buttons - a plain glyph circle with a
+   label underneath and no bounding box of its own, same "no literal
+   rectangle" idea as every other clickable circle on this site (View
+   Reel, Contact's Send, the nav wheel). */
+.music-app-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: clamp(0.5rem, 1.3vw, 0.7rem);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.music-app-icon-glyph {
+  width: clamp(16px, 3.5vw, 28px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.music-app-icon:hover,
+.music-app-icon:focus-visible {
+  color: var(--text-strong);
+}
+
+/* ---------- Music: panels (Albums / Playlist / Vault / Videos) ---------- */
+
+.music-panel-back {
+  display: block;
+  margin-bottom: 24px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.music-panel-back:hover,
+.music-panel-back:focus-visible {
+  color: var(--text-strong);
+}
+
+.music-panel-heading {
+  font-size: 1.1rem;
+  font-weight: 400;
+  margin: 0 0 24px;
+  color: var(--text-strong);
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--grid-gap);
+}
+
+@media (min-width: 760px) {
+  .album-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.album-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Same reason .photo-grid img needs this: eleventy-img writes a literal
+   pixel height HTML attribute, which - with nothing else setting height
+   for this new selector - renders at face value once max-width alone
+   constrains the width, squashing/stretching the image instead of scaling
+   it proportionally. */
+.album-card img {
+  width: 100%;
+  height: auto;
+}
+
+.album-title {
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin: 8px 0 0;
+  color: var(--text-strong);
+}
+
+.album-credit {
+  font-size: 0.75rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.album-listen-live {
+  align-self: flex-start;
+  margin-top: 4px;
+  background: none;
+  border: 1px solid var(--text-strong);
+  color: var(--text-strong);
+  font-family: var(--font);
+  font-size: 0.75rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.album-embed-slot:not(:empty) {
+  margin-top: 8px;
+}
+
+.album-listen-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.album-listen-links a {
+  font-size: 0.75rem;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.album-listen-links a:hover,
+.album-listen-links a:focus-visible {
+  color: var(--text-strong);
+}
+
+.playlist-embed-slot {
+  max-width: 480px;
+}
+
+.vault-tracklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 520px;
+}
+
+.vault-track-row + .vault-track-row {
+  border-top: 1px solid var(--border);
+}
+
+.vault-track {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  padding: 12px 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.vault-track:hover,
+.vault-track:focus-visible,
+.vault-track.is-playing {
+  color: var(--text-strong);
+}
+
+.vault-track-artwork {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.vault-track-artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

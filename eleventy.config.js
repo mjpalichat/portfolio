@@ -120,6 +120,9 @@ export default function (eleventyConfig) {
   registerContentCollection(eleventyConfig, "mv");
   registerContentCollection(eleventyConfig, "narrative");
   registerContentCollection(eleventyConfig, "documentary");
+  registerContentCollection(eleventyConfig, "albums");
+  registerContentCollection(eleventyConfig, "vault");
+  registerContentCollection(eleventyConfig, "performances");
 
   return {
     pathPrefix: PATH_PREFIX,

@@ -3,6 +3,140 @@ layout: layouts/base.njk
 title: Music — Matt Palichat
 permalink: /music/
 ---
-<div class="empty-state">
-  <p>Music coming soon.</p>
+<div class="music-wrap">
+
+  <div class="music-laptop" id="music-laptop">
+    <svg class="music-laptop-svg" viewBox="0 0 400 280" aria-hidden="true">
+      <g id="laptop-closed">
+        <rect x="60" y="40" width="280" height="190" rx="14" fill="none" stroke="currentColor" stroke-width="2" />
+        <!-- subtle recessed-logo-plate accent, so the lid doesn't read as
+             a single bare rectangle -->
+        <rect x="150" y="105" width="100" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35" />
+      </g>
+      <g id="laptop-open">
+        <!-- Screen: outer bezel + inset display area (the thin inner rect
+             is what makes this read as a bezel, not a blank panel) and a
+             camera dot - .music-desktop's icons are positioned (in CSS, as
+             percentages of this same viewBox) to sit exactly inside the
+             inner rect. -->
+        <rect x="90" y="20" width="220" height="150" rx="12" fill="none" stroke="currentColor" stroke-width="2" />
+        <rect x="102" y="32" width="196" height="118" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5" />
+        <circle cx="200" cy="26" r="1.8" fill="currentColor" />
+        <!-- Base/keyboard deck: flares wider toward the front/bottom edge
+             (closer to the viewer), narrower at the back where it meets
+             the screen - a MUCH gentler taper than the first attempt,
+             which flared 80px total and read as a satellite dish/shovel
+             rather than a laptop base. Real laptop-icon convention keeps
+             this subtle: a thin slab, barely wider at the front. Top edge
+             shares the screen's own bottom edge (y=170) so the two shapes
+             connect at a hinge instead of floating apart with a gap. -->
+        <path d="M 100,170 L 300,170 L 320,195 L 80,195 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <!-- Trackpad -->
+        <rect x="178" y="178" width="44" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5" />
+      </g>
+    </svg>
+    <button class="laptop-power" id="laptop-power" aria-label="Power on">
+      <span class="laptop-power-circle"></span>
+    </button>
+
+    <nav class="music-desktop" id="music-desktop" aria-label="Music sections">
+      <button class="music-app-icon" data-panel="albums">
+        <span class="music-app-icon-glyph"></span>
+        <span class="music-app-icon-label">Albums</span>
+      </button>
+      <button class="music-app-icon" data-panel="playlist">
+        <span class="music-app-icon-glyph"></span>
+        <span class="music-app-icon-label">Playlist</span>
+      </button>
+      <button class="music-app-icon" data-panel="vault">
+        <span class="music-app-icon-glyph"></span>
+        <span class="music-app-icon-label">The Vault</span>
+      </button>
+      <button class="music-app-icon" data-panel="videos">
+        <span class="music-app-icon-glyph"></span>
+        <span class="music-app-icon-label">Videos</span>
+      </button>
+    </nav>
+  </div>
+
+  <section class="music-panel" id="panel-albums" data-panel="albums" hidden>
+    <button class="music-panel-back" data-back>&larr; Desktop</button>
+    <h2 class="music-panel-heading">Albums</h2>
+    <div class="album-grid">
+      {% for item in collections.albums %}
+      <div class="album-card">
+        {% responsiveImage "./src/content/albums/originals/" + item.data.image, item.data.alt, "albums", "(max-width: 760px) 50vw, 33vw" %}
+        <h3 class="album-title">{{ item.data.title }}</h3>
+        <p class="album-credit">{{ item.data.credit }}</p>
+        {% if item.data.embed_platform %}
+        <button class="album-listen-live" data-embed-platform="{{ item.data.embed_platform }}" data-embed-id="{{ item.data.embed_id }}">Live Listen</button>
+        <div class="album-embed-slot"></div>
+        {% endif %}
+        <div class="album-listen-links">
+          {% for link in item.data.listen_links %}
+          <a href="{{ link.url }}" target="_blank" rel="noopener">Listen on {{ link.platform }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="music-panel" id="panel-playlist" data-panel="playlist" hidden>
+    <button class="music-panel-back" data-back>&larr; Desktop</button>
+    <h2 class="music-panel-heading">Production Playlist</h2>
+    <div class="playlist-embed-slot" data-embed-platform="{{ music.playlistEmbedPlatform }}" data-embed-id="{{ music.playlistEmbedId }}"></div>
+  </section>
+
+  <section class="music-panel" id="panel-vault" data-panel="vault" hidden>
+    <button class="music-panel-back" data-back>&larr; Desktop</button>
+    <h2 class="music-panel-heading">The Vault</h2>
+    <ul class="vault-tracklist">
+      {% for item in collections.vault %}
+      <li class="vault-track-row">
+        <button class="vault-track"
+                data-id="vault-{{ loop.index }}"
+                data-title="{{ item.data.title }}"
+                data-artist="{{ item.data.credit }}"
+                data-src="{{ item.data.audio_url }}">
+          <span class="vault-track-artwork">
+            {% responsiveImage "./src/content/vault/originals/" + item.data.image, item.data.alt, "vault", "60px" %}
+          </span>
+          <span class="vault-track-title">{{ item.data.title }}</span>
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="music-panel" id="panel-videos" data-panel="videos" hidden>
+    <button class="music-panel-back" data-back>&larr; Desktop</button>
+    <h2 class="music-panel-heading">Videos</h2>
+    <div class="photo-grid">
+      {% for item in collections.performances %}
+      <figure class="mv-card">
+        <a href="https://www.youtube.com/watch?v={{ item.data.youtube_id }}"
+           class="mv-play"
+           data-youtube-id="{{ item.data.youtube_id }}"
+           aria-label="Play {{ item.data.title }}">
+          {% responsiveImage "./src/content/performances/originals/" + item.data.image, item.data.alt, "performances" %}
+          <figcaption>
+            <span class="mv-title">{{ item.data.title }}</span>
+            <span class="mv-credit">{{ item.data.credit }}</span>
+          </figcaption>
+        </a>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="video-modal" id="video-modal" hidden>
+    <button class="video-modal-close" id="video-modal-close" aria-label="Close video">&times;</button>
+    <div class="video-modal-frame" id="video-modal-frame"></div>
+  </div>
+
 </div>
+
+<script src="{{ '/assets/js/mv.js' | url }}?v={{ v }}" defer></script>
+<script src="{{ '/assets/js/masonry.js' | url }}?v={{ v }}" defer></script>
+<script src="{{ '/assets/js/music.js' | url }}?v={{ v }}" defer></script>
