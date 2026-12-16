@@ -117,12 +117,12 @@ body.nav-open {
    fades to black first, then the browser actually navigates. The new
    page then fades back in on its own via the page-fade-in animation
    above, so the viewer never sees the page they were leaving again.
-   !important because body:has(.home-hero)/.contact-wrap below are
-   defined later at equal specificity (both just `body` + one
-   pseudo-class/class) - leaving from Home or Contact specifically was
-   winning that tie and holding opacity at 1 the entire fade duration,
-   so the nav wheel appeared to just vanish instantly instead of fading,
-   right before the next page snapped in. */
+   !important because body:has(.home-hero) below is defined later at
+   equal specificity (both just `body` + one pseudo-class/class) -
+   leaving from Home specifically was winning that tie and holding
+   opacity at 1 the entire fade duration, so the nav wheel appeared to
+   just vanish instantly instead of fading, right before the next page
+   snapped in. */
 body.page-exiting {
   animation: none !important;
   opacity: 0 !important;
@@ -137,14 +137,6 @@ body.page-exiting {
    instantly (the inline script in base.njk, for a returning visitor) or
    after a delay (home.js, only the first time, see there for why). */
 body:has(.home-hero) {
-  animation: none;
-  opacity: 1;
-}
-
-/* Contact page: also skip the generic fade - it's a simple form, not
-   something that needs a moment to arrive; the hover underline on the
-   Contact link itself is plenty of transition already. */
-body:has(.contact-wrap) {
   animation: none;
   opacity: 1;
 }
@@ -511,6 +503,9 @@ body:has(.home-hero) { overflow: hidden; }
 .home-reel-btn {
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   /* One flat size everywhere - the vw-based clamp this used to be made
      the circle genuinely different sizes on phone vs. tablet vs. desktop
      (a wider viewport pushed it toward the 150px end), which read as
@@ -549,9 +544,10 @@ body:has(.home-hero) { overflow: hidden; }
 
   /* "View Reel" wrapped to two stacked lines at this size, reading top-
      to-bottom instead of left-to-right like every other device - a
-     smaller, single-line label is the trade Matt wants for uniformity. */
+     single-line label is the trade Matt wants for uniformity. Sized as
+     large as still comfortably fits one line inside the 80px circle. */
   .home-reel-btn-label {
-    font-size: 0.5rem;
+    font-size: 0.75rem;
     white-space: nowrap;
   }
 }
@@ -837,7 +833,6 @@ body:has(.home-hero) { overflow: hidden; }
 .contact-form label {
   font-size: 0.85rem;
   letter-spacing: 0.03em;
-  text-transform: uppercase;
   color: var(--text);
   margin-top: 16px;
 }
@@ -892,7 +887,6 @@ body:has(.home-hero) { overflow: hidden; }
   font-family: var(--font);
   font-size: 0.95rem;
   letter-spacing: 0.03em;
-  text-transform: uppercase;
   cursor: pointer;
   align-self: center;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -1164,4 +1158,16 @@ body:has(.home-hero) { overflow: hidden; }
 @media (orientation: landscape) and (max-height: 900px) {
   main { padding-top: calc(var(--header-height, 15dvh) + 2dvh); }
   .contact-wrap { padding-bottom: 40px; }
+}
+
+/* Portrait phone, Contact page only: the same 20dvh/6dvh top clearance
+   every mobile page gets (see the block above) left Name/Email/Message/
+   Send tall enough that Send sat right at the bottom edge, under Safari's
+   toolbar. Scoped to just Contact (not every mobile page) via
+   body:has(.contact-wrap) so it doesn't shift Photography/Design/etc,
+   which don't need the room. */
+@media (max-width: 1024px) and (orientation: portrait) {
+  body:has(.contact-wrap) main {
+    padding-top: calc(var(--header-height, 20dvh) + 2dvh);
+  }
 }

@@ -38,14 +38,16 @@ function navigateWithFade(event, href) {
   }, EXIT_FADE_MS);
 }
 
+// Deliberately doesn't close the wheel itself (remove "is-open") here -
+// that has its own 0.5s opacity/scale transition, which raced against
+// the 0.3s body fade above and read as the wheel abruptly popping shut
+// rather than smoothly fading with the rest of the screen. The page is
+// navigating away regardless, so there's no need to reset the wheel's
+// open state before unload - body.page-exiting alone (still showing the
+// open wheel) is the one fade the viewer actually sees.
 nav.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", (event) => {
-    const href = link.getAttribute("href");
-    nav.classList.remove("is-open");
-    toggle.classList.remove("is-open");
-    toggle.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("nav-open");
-    navigateWithFade(event, href);
+    navigateWithFade(event, link.getAttribute("href"));
   });
 });
 
