@@ -9,30 +9,51 @@ const laptop = document.getElementById("music-laptop");
 const powerBtn = document.getElementById("laptop-power");
 const desktop = document.getElementById("music-desktop");
 const panels = document.querySelectorAll(".music-panel");
+const closedImg = document.querySelector(".music-laptop-closed");
+// Named laptopVideo, not openVideo - mv.js (loaded alongside this file)
+// already declares a top-level function openVideo(), and separate
+// <script> tags share one global scope (same class of bug as player.js's
+// closeBtn/toggle collision - see its own comment).
+const laptopVideo = document.getElementById("music-laptop-video");
+const openImg = document.querySelector(".music-laptop-open");
 
-// Must match .laptop-power-circle's and .music-laptop .laptop-lid-ish
-// crossfade transition durations in style.css - this is what makes "the
-// circle lights up, THEN the laptop opens" read as two steps, not one.
+// Must match .laptop-power-circle's glow transition duration in style.css -
+// this is what makes "the circle lights up, THEN the laptop opens" read as
+// two deliberate steps, not one. The open animation itself has no fixed
+// duration here - it's driven by the video's own "ended" event, not a
+// guessed timeout, so it stays in sync regardless of how long Matt's
+// actual exported clip runs.
 const POWER_ON_MS = 400;
-const OPEN_MS = 800;
+
+function showOpenState() {
+  closedImg.hidden = true;
+  laptopVideo.hidden = true;
+  openImg.hidden = false;
+  desktop.classList.add("is-visible");
+}
 
 function openLaptop(skipAnimation) {
   if (skipAnimation) {
     laptop.classList.add("is-open");
-    desktop.classList.add("is-visible");
+    showOpenState();
     return;
   }
   laptop.classList.add("is-powering-on");
   setTimeout(() => {
     laptop.classList.add("is-open");
-    setTimeout(() => {
-      desktop.classList.add("is-visible");
-      try {
-        localStorage.setItem("musicLaptopOpened", "1");
-      } catch (e) {}
-    }, OPEN_MS);
+    closedImg.hidden = true;
+    laptopVideo.hidden = false;
+    laptopVideo.currentTime = 0;
+    laptopVideo.play();
   }, POWER_ON_MS);
 }
+
+laptopVideo.addEventListener("ended", () => {
+  showOpenState();
+  try {
+    localStorage.setItem("musicLaptopOpened", "1");
+  } catch (e) {}
+});
 
 if (document.body.classList.contains("laptop-opened")) {
   openLaptop(true);

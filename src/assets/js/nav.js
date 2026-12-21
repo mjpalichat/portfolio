@@ -51,20 +51,18 @@ nav.querySelectorAll("a").forEach((link) => {
   });
 });
 
-// The logo always links home, and normally just navigates instantly
-// (same as Contact - no fade wanted there either). But clicking it
-// while *already* on the homepage is really just reloading the same
-// page, and the homepage's video deliberately never fades in on a
-// fresh visit - so that reload was a hard, jarring blink (old frame to
-// black to new frame snapping in) instead of a graceful transition like
-// every other page gets. Routing just this one case through the same
-// fade-then-navigate path everything else uses fixes that.
+// The logo always links home. On mobile/tablet it goes through the same
+// fade-then-navigate path every other nav-wheel link uses, same as
+// landing on Home from any other page - including the specific case of
+// clicking it while *already* on the homepage (reloading the same page),
+// since the homepage's video deliberately never fades in on a fresh
+// visit and would otherwise hard-blink (old frame to black to new frame
+// snapping in) instead of fading like everywhere else. Desktop still
+// navigates instantly as normal - navigateWithFade no-ops there itself.
 const brand = document.querySelector(".brand");
 if (brand) {
   brand.addEventListener("click", (event) => {
-    if (location.pathname === "/") {
-      navigateWithFade(event, event.currentTarget.getAttribute("href"));
-    }
+    navigateWithFade(event, event.currentTarget.getAttribute("href"));
   });
 }
 

@@ -6,3 +6,12 @@ _site/
 # hosted externally (Cloudflare R2), never committed to this repo. See
 # src/content/vault/items/*.md's audio_url for the placeholder pointing here.
 src/assets/audio/
+
+# Local-only first-draft laptop open/close assets Matt is prototyping
+# (a 3D-rendered stock MacBook, not his own branding yet, and the Apple
+# logo on the closed shot can't ship as-is) - real final assets, once
+# exported/optimized, get their own decision on hosting (same reasoning
+# as the Vault audio above: large binaries, keep them out of git history
+# until they're final).
+src/assets/images/music-laptop/
+src/assets/video/music-laptop/

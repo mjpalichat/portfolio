@@ -621,6 +621,7 @@ body:has(.mini-player:not([hidden])) main {
   background: transparent;
   color: var(--text-strong);
   font-family: var(--font);
+  font-weight: 400;
   font-size: 1rem;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -974,10 +975,15 @@ body:has(.mini-player:not([hidden])) main {
    the site (View Reel, the mobile nav). Transparent with white text/
    outline at rest; on hover the whole circle fills white and the text
    flips to black, the same fill-on-hover idea as View Reel. */
+/* Sized/weighted to match .home-reel-btn (View Reel) exactly, just
+   smaller overall per Matt's request - same 2px stroke (a smaller circle
+   with the same absolute stroke width was reading as a visibly thicker
+   ring, which is likely what read as "bolder"), same font-weight/
+   letter-spacing, same font-size-to-diameter ratio. */
 .contact-form button {
   margin-top: 24px;
-  width: 90px;
-  height: 90px;
+  width: 76px;
+  height: 76px;
   padding: 0;
   display: flex;
   align-items: center;
@@ -987,8 +993,9 @@ body:has(.mini-player:not([hidden])) main {
   background: transparent;
   color: var(--text-strong);
   font-family: var(--font);
-  font-size: 0.95rem;
-  letter-spacing: 0.03em;
+  font-weight: 400;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
   cursor: pointer;
   align-self: center;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -1275,27 +1282,46 @@ body:has(.mini-player:not([hidden])) main {
 }
 
 /* ---------- Music: laptop intro (see music.js) ----------
-   Flat white-stroke-on-black line art, matching the site's existing
-   circle/line motif (the nav wheel, View Reel button, Contact's Send
-   button are all thin white-stroke circles) rather than a photorealistic
-   laptop render - cheaper to build and reads as part of the same visual
-   language. Deliberately not a literal Apple MacBook shape/logo. The two
-   SVG groups crossfade (not a literal 3D hinge rotation - nothing else on
-   this site uses CSS 3D, and a true hinge needs careful perspective tuning
-   to not look broken) while the power circle lights up first, so the two
-   steps ("circle powers on," then "laptop opens") read as sequential, not
-   simultaneous - see music.js's POWER_ON_MS/OPEN_MS timing. */
+   First-draft prototype using Matt's own rendered test assets (a stock
+   3D MacBook model + a ~5s open animation, see .gitignore) rather than
+   the hand-drawn SVG this replaced - real photo/video instead of flat
+   line art. closed.png, the open.mp4 (plays once on click), and open.png
+   stack in the same box and swap via [hidden] (music.js), not a CSS
+   crossfade - a real photo doesn't need one shape fading into another
+   the way two SVG groups did. */
 .music-wrap {
   padding: clamp(24px, 6vw, 80px);
   max-width: 1100px;
   margin: 0 auto;
 }
 
+/* Matches closed.png/open.png's own aspect ratio exactly (4112x2658) so
+   those two stills render edge-to-edge with no letterboxing - the video
+   is a different native ratio (16:9, not 4112:2658), so it's the one
+   asset that'll letterbox slightly inside this box via object-fit below.
+   Flagged to Matt: re-exporting the video at matching framing/ratio to
+   the stills would remove that mismatch entirely. */
 .music-laptop {
   position: relative;
-  width: min(90vw, 700px);
-  aspect-ratio: 400 / 280;
-  margin: 10vh auto 0;
+  /* Bumped up from 700px - the open video is a dynamic 3D camera
+     animation (the laptop rotates/moves through the frame, not a static
+     hinge-open), so a small box left it feeling cramped at the edges
+     mid-rotation even though nothing was actually being CSS-cropped.
+     But width alone isn't enough to bound this - at 920px wide, aspect-
+     ratio forces ~595px of height regardless of viewport height, so on a
+     short window (even a common ~800px-tall one) that overflowed below
+     the fold - looking "cropped" and, combined with the margin below,
+     pushed low on the page before you ever saw the whole thing. The
+     third min() term bounds it by viewport height too (same multi-
+     constraint idiom .site-nav-circle already uses for the mobile nav
+     wheel, just with this box's own aspect ratio as the multiplier since
+     it isn't square like that one is). */
+  width: min(92vw, 920px, calc(62dvh * 1.547));
+  aspect-ratio: 4112 / 2658;
+  /* main's own padding-top already reserves space for the header - this
+     just adds a little breathing room on top of that, not a second full
+     push downward. */
+  margin: 2dvh auto 0;
   color: var(--text-strong);
 }
 
@@ -1303,39 +1329,32 @@ body:has(.mini-player:not([hidden])) main {
   display: none;
 }
 
-.music-laptop-svg {
-  display: block;
+.music-laptop-media {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
 }
 
-#laptop-open {
-  opacity: 0;
-  transition: opacity 0.8s ease;
+.music-laptop-media[hidden] {
+  display: none;
 }
 
-#laptop-closed {
-  opacity: 1;
-  transition: opacity 0.8s ease;
-}
-
-.music-laptop.is-open #laptop-open {
-  opacity: 1;
-}
-
-.music-laptop.is-open #laptop-closed {
-  opacity: 0;
-}
-
+/* Positioned over the exact pixel location of this specific render's
+   Apple logo (measured directly from closed.png) - opaque, not just an
+   outline, since it has to fully mask that logo (can't ship real Apple
+   branding), not merely sit as a click target in front of it. Matches
+   the lid's own sampled gray so it reads as part of the lid at rest,
+   then lights up white on click. A final, custom-shot/rendered closed
+   asset without a logo baked in wouldn't need this masking trick at all. */
 .laptop-power {
   position: absolute;
-  left: 50%;
-  top: 48%;
+  left: 49.9%;
+  top: 49.9%;
   transform: translate(-50%, -50%);
-  width: 15%;
+  width: 7%;
   aspect-ratio: 1;
-  min-width: 36px;
-  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1350,16 +1369,31 @@ body:has(.mini-player:not([hidden])) main {
   pointer-events: none;
 }
 
+/* Visible at rest, not blended into the lid - an earlier pass matched
+   the lid's own gray exactly to mask the logo underneath, which hid the
+   logo but also removed any visual cue this was a button at all ("you
+   can't tell what it is" when closed). The fill still masks the logo;
+   the stroke is what now reads as an intentional circle sitting on the
+   lid, matching the brief's "a white circle that lights up on click" -
+   visible-but-unlit at rest, fully lit after. */
 .laptop-power-circle {
-  width: 60%;
-  height: 60%;
+  /* width/height: 100% alone rendered as an oval, not a circle - a flex
+     item's percentage height doesn't reliably resolve to match its
+     percentage width even when the parent box itself is a true square
+     (confirmed: .laptop-power measured as a perfect 64x64 square, this
+     span still came out non-square inside it). aspect-ratio forces it
+     explicitly instead of trusting that percentage match. */
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px solid var(--text-strong);
-  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+  background-color: #9a9a9a;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
 .music-laptop.is-powering-on .laptop-power-circle {
   background-color: var(--text-strong);
+  border-color: var(--text-strong);
   box-shadow: 0 0 24px var(--text-strong);
 }
 
@@ -1370,17 +1404,23 @@ body:has(.mini-player:not([hidden])) main {
    of hit-testing and the keyboard tab order before the laptop's open. */
 .music-desktop {
   position: absolute;
-  /* Matches #laptop-open's inner screen rect (x=102,y=32,w=196,h=118 of
-     the SVG's 400x280 viewBox) exactly, as percentages of that viewBox. */
-  left: 25.5%;
-  top: 11.43%;
-  width: 49%;
-  height: 42.14%;
+  /* Matches open.png's actual on-screen display area, measured directly
+     from the image (menu bar to dock, inside the bezel) - not a drawn
+     shape this time, so these had to be found by inspecting the real
+     photo's pixels rather than picked to match hand-drawn SVG coords. */
+  left: 21.8%;
+  top: 19.7%;
+  width: 55.5%;
+  height: 54.1%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6% 4%;
   align-content: center;
   justify-items: center;
+  /* Dims the stock render's own baked-in wallpaper/dock (irrelevant
+     placeholder content from Matt's test asset, not our real UI) so the
+     actual clickable icons stay legible against it. */
+  background: rgba(0, 0, 0, 0.72);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.6s ease, visibility 0.6s;

@@ -5,36 +5,21 @@ permalink: /music/
 ---
 <div class="music-wrap">
 
+  <!-- First-draft real-photo/video prototype (Matt's own rendered test
+       assets, not final - see .gitignore) in place of the earlier hand-
+       drawn SVG: a closed-laptop still, a ~5s open-animation video that
+       plays once on click, and an open-laptop still shown after the video
+       ends. All three stack in the same box (see .music-laptop-media in
+       style.css) so only one is ever visible at a time - this specific
+       stock 3D render shows a literal Apple logo on the lid, which can't
+       ship as-is (trademark) - .laptop-power is deliberately opaque (not
+       just an outline like the old SVG version) so it doubles as a mask
+       covering that logo, not just a click target. -->
   <div class="music-laptop" id="music-laptop">
-    <svg class="music-laptop-svg" viewBox="0 0 400 280" aria-hidden="true">
-      <g id="laptop-closed">
-        <rect x="60" y="40" width="280" height="190" rx="14" fill="none" stroke="currentColor" stroke-width="2" />
-        <!-- subtle recessed-logo-plate accent, so the lid doesn't read as
-             a single bare rectangle -->
-        <rect x="150" y="105" width="100" height="60" rx="8" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35" />
-      </g>
-      <g id="laptop-open">
-        <!-- Screen: outer bezel + inset display area (the thin inner rect
-             is what makes this read as a bezel, not a blank panel) and a
-             camera dot - .music-desktop's icons are positioned (in CSS, as
-             percentages of this same viewBox) to sit exactly inside the
-             inner rect. -->
-        <rect x="90" y="20" width="220" height="150" rx="12" fill="none" stroke="currentColor" stroke-width="2" />
-        <rect x="102" y="32" width="196" height="118" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5" />
-        <circle cx="200" cy="26" r="1.8" fill="currentColor" />
-        <!-- Base/keyboard deck: flares wider toward the front/bottom edge
-             (closer to the viewer), narrower at the back where it meets
-             the screen - a MUCH gentler taper than the first attempt,
-             which flared 80px total and read as a satellite dish/shovel
-             rather than a laptop base. Real laptop-icon convention keeps
-             this subtle: a thin slab, barely wider at the front. Top edge
-             shares the screen's own bottom edge (y=170) so the two shapes
-             connect at a hinge instead of floating apart with a gap. -->
-        <path d="M 100,170 L 300,170 L 320,195 L 80,195 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-        <!-- Trackpad -->
-        <rect x="178" y="178" width="44" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5" />
-      </g>
-    </svg>
+    <img class="music-laptop-media music-laptop-closed" src="{{ '/assets/images/music-laptop/closed.png' | url }}" alt="" aria-hidden="true">
+    <video class="music-laptop-media music-laptop-video" id="music-laptop-video" src="{{ '/assets/video/music-laptop/open-compressed.mp4' | url }}" muted playsinline preload="auto" hidden></video>
+    <img class="music-laptop-media music-laptop-open" src="{{ '/assets/images/music-laptop/open.png' | url }}" alt="" aria-hidden="true" hidden>
+
     <button class="laptop-power" id="laptop-power" aria-label="Power on">
       <span class="laptop-power-circle"></span>
     </button>
