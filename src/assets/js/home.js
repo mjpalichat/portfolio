@@ -4,6 +4,17 @@ const frame = document.getElementById("video-modal-frame");
 const closeBtn = document.getElementById("video-modal-close");
 const homeVideo = document.getElementById("home-video");
 
+// The autoplay/muted/playsinline HTML attributes (see index.njk) are
+// supposed to be enough on their own, but a true first load can still
+// occasionally land paused with a native play button on top - same
+// symptom as the bfcache case below, just a different trigger (a slow
+// connection, the tab loading in the background, etc., rather than a
+// bfcache restore). Calling play() ourselves is harmless if the video's
+// already playing and fixes it on its own if it wasn't.
+if (homeVideo) {
+  homeVideo.play().catch(() => {});
+}
+
 // iOS Safari often restores this page from its back-forward cache (bfcache)
 // rather than truly reloading it when you navigate here via a link (e.g.
 // the MP logo) - and it auto-pauses offscreen video to save power, so a
